@@ -1,0 +1,75 @@
+# ═══════════════════════════════════════════════════════════════
+#  SnD Scalping Bot — Configuration
+# ═══════════════════════════════════════════════════════════════
+
+bot:
+  mode: "paper"                         # paper | live
+  log_level: "INFO"
+
+exchange:
+  name: "binance"
+  market_type: "futures"                # spot | futures
+  proxy_url: ""                         # Set proxy if Binance is blocked (e.g. "http://127.0.0.1:7890")
+  sandbox: false                        # Use testnet for paper trading
+  # Dynamic pair discovery — fetches top N futures pairs by 24h volume
+  auto_discover_pairs: true
+  max_pairs: 50
+  # Manual override — only used if auto_discover_pairs is false
+  pairs:
+    - "BTC/USDT"
+    - "ETH/USDT"
+    - "SOL/USDT"
+
+timeframes:
+  primary: "15m"
+  trend_high: "4h"
+  trend_mid: "1h"
+
+indicators:
+  atr_period: 14
+  ema_period: 50
+  volume_ma_period: 20
+
+zone_detection:
+  impulse_atr_multiplier: 1.5           # min departure candle body vs ATR
+  base_atr_multiplier: 0.8             # max base candle body vs ATR
+  min_quality_score: 3                  # minimum zone score to activate
+  max_zone_age_hours: 48               # invalidate stale zones
+  max_zone_width_atr: 1.5              # max zone width relative to ATR
+  max_zone_tests: 2                    # invalidate after N touches
+  include_continuation: true           # include RBR/DBD patterns
+
+entry:
+  confirmation_signals:
+    - "engulfing"
+    - "pin_bar"
+    - "volume_absorption"
+    - "inside_bar"
+  limit_buffer_pct: 0.0005             # 0.05% buffer on limit orders
+
+risk:
+  risk_per_trade_pct: 0.01             # 1% per trade
+  max_concurrent_trades: 3
+  daily_loss_limit_pct: 0.05           # 5% daily circuit breaker
+  sl_atr_buffer: 0.5                   # ATR units below/above zone for SL
+  consecutive_loss_pause_hours: 2      # pause after 3 consecutive losses
+  max_consecutive_losses: 3
+
+trade_management:
+  tp1_rr: 1.0                          # 1:1 — close 40%
+  tp1_close_pct: 0.4
+  tp2_rr: 2.0                          # 1:2 — close 40%
+  tp2_close_pct: 0.4
+  tp3_type: "trailing"                 # trail remaining 20%
+  tp3_close_pct: 0.2
+  breakeven_on_tp1: true
+  trailing_method: "prev_candle"       # prev_candle | atr_step
+
+filters:
+  trading_hours_utc:
+    start: "08:00"
+    end: "22:00"
+  pause_on_news: true
+  check_funding_rate: true
+  funding_rate_threshold: 0.0005       # ±0.05%
+  funding_rate_extreme: 0.001          # ±0.1% — pause all
